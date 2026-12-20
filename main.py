@@ -8,13 +8,22 @@ ENTRY = (
 )
 
 
-def main() -> None:
-    if os.path.isdir("/output"):
-        path = "/output/entry.txt"
-    else:
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.txt")
+def _write(path: str) -> None:
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(ENTRY + "\n")
+
+
+def main() -> None:
+    fallback = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.txt")
+    if os.path.isdir("/output"):
+        try:
+            _write("/output/entry.txt")
+        except OSError:
+            # /output exists but is not writable: keep the same entry text
+            # and fall back to ./entry.txt next to this script.
+            _write(fallback)
+    else:
+        _write(fallback)
     print(ENTRY)
 
 
